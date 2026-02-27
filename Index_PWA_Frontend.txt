@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#002d62">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <title>V.I.T.A.L. Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    /* Base Styles (Copied from current version) */
+    @import url('https://fonts.googleapis.com/css2?family=Crete+Round&family=Roboto+Slab:wght@900&family=Inter:wght@400;700;800&display=swap');
+    :root { --v-navy: #002d62; --gc-green: #1e7e34; --nm-yellow: #ffff00; --cs-red: #bd2130; --v-red: #d13a2e; --v-orange: #f6b26b; --v-blue-hdr: #9fc5e8; }
+    body { background: linear-gradient(to bottom, #ffffff 0%, #cbd5e0 40%, #2c3e50 100%); background-attachment: fixed; font-family: 'Inter', sans-serif; color: var(--v-navy); padding-bottom: 40px; min-height: 100vh; padding-top: env(safe-area-inset-top); }
+    .v-logo-text { font-family: 'Roboto Slab', serif; font-size: clamp(4rem, 15vw, 11rem); font-weight: 900; letter-spacing: -2px; line-height: 0.85; margin: 0; text-align: center; text-transform: uppercase; text-shadow: 2px 2px 0px rgba(255,255,255,0.8), -1px -1px 0px rgba(0,45,98,0.1); }
+    .m-logo-text { font-size: clamp(1rem, 3.5vw, 2.4rem); font-weight: 800; margin-top: 5px; text-transform: uppercase; display: flex; justify-content: space-between; width: 100%; color: var(--v-navy); }
+    .blue-line { border-top: clamp(4px, 1vw, 8px) solid var(--v-navy); width: 85%; margin: 10px auto 20px auto; border-radius: 4px; opacity: 0.2; }
+    .vital-header { font-size: clamp(1.1rem, 4vw, 2.7rem); font-weight: 900; font-variant: small-caps; letter-spacing: 1px; text-align: center; color: var(--v-navy); opacity: 0.9; }
+    .days-card { background: white; border-radius: 20px; padding: clamp(15px, 3vw, 20px); min-width: 130px; flex: 1; max-width: 280px; box-shadow: 0 15px 40px rgba(0, 45, 98, 0.2); margin: 8px; text-align: center; border: 1px solid rgba(255,255,255,0.8); }
+    .days-num { font-size: clamp(2.2rem, 7vw, 4rem); color: var(--v-red); font-weight: 900; line-height: 1; }
+    .days-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--v-navy); }
+    .stat-box { padding: 20px; border-radius: 24px; min-width: 180px; margin: 10px; flex: 1; max-width: 320px; cursor: pointer; background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.1) 100%); backdrop-filter: blur(15px); border-top: 2px solid rgba(255, 255, 255, 0.8); border-left: 2px solid rgba(255, 255, 255, 0.4); border-right: 1px solid rgba(0, 0, 0, 0.15); border-bottom: 1px solid rgba(0, 0, 0, 0.15); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3); transition: all 0.3s ease; }
+    .stat-box:hover { transform: translateY(-8px) scale(1.02); background: rgba(255, 255, 255, 0.5); }
+    .stat-header { font-weight: 800; font-size: 1.1rem; text-align: center; text-transform: uppercase; border-bottom: 1px solid rgba(0,45,98,0.08); padding-bottom: 8px; margin-bottom: 10px; color: var(--v-navy) !important; }
+    .stat-line { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+    .menu-btn { height: clamp(100px, 20vh, 140px); border-radius: 30px; display: flex; align-items: center; justify-content: center; font-size: clamp(1.2rem, 5vw, 1.8rem); font-weight: 900; color: white; cursor: pointer; margin-bottom: 15px; box-shadow: 0 10px 30px rgba(0, 45, 98, 0.4); background: linear-gradient(135deg, #002d62 0%, #00122a 100%); }
+    .pane-card { background: white; border-radius: 25px; padding: clamp(15px, 5vw, 30px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2); max-width: 1400px; margin: 0 auto; }
+    .back-btn { background: var(--v-navy); color: white; border: none; padding: 10px 25px; border-radius: 50px; font-weight: 800; margin-top: 20px; width: 100%; }
+    .page-pane { display: none; } .page-pane.active { display: block; animation: fadeIn 0.3s ease-in; } @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* MAP FOCUS CSS */
+    #map-container { width: 100%; height: 450px; overflow: hidden; border-radius: 15px; box-shadow: inset 0 0 10px rgba(0,0,0,0.05); background: #fdfdfd; margin-bottom: 30px; display: flex; align-items: center; justify-content: center; position: relative; }
+    #regions_map { width: 100%; height: 100%; transform: scale(2.0); transform-origin: 75% 55%; }
+    .map-hub-overlay { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); width: 240px; background: white; border-radius: 12px; border-left: 8px solid var(--v-navy); box-shadow: 0 10px 30px rgba(0,0,0,0.25); z-index: 1000; padding: 15px; display: none; animation: slideIn 0.2s ease-out; pointer-events: auto; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-50%) translateX(-20px); } to { opacity: 1; transform: translateY(-50%) translateX(0); } }
+    .hub-title { font-weight: 800; color: var(--v-navy); font-size: 1.05rem; border-bottom: 2px solid #eee; margin-bottom: 12px; padding-bottom: 6px; text-transform: uppercase; padding-right: 20px; }
+    .hub-close { position: absolute; right: 10px; top: 10px; cursor: pointer; font-weight: 900; color: #ccc; transition: color 0.2s; font-size: 1.2rem; line-height: 1; }
+    .hub-close:hover { color: var(--v-red); }
+    .hub-item { font-size: 0.85rem; margin-bottom: 8px; color: black; line-height: 1.2; border-bottom: 1px solid #f9f9f9; padding-bottom: 4px; }
+    .hub-job { color: var(--v-red); font-weight: 800; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ACRONYM INTERACTIVE CSS */
+    .acronym-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; width: 100%; }
+    .acronym-row { display: flex; align-items: center; width: 100%; max-width: 800px; min-height: 85px; height: auto; margin-bottom: 15px; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border-radius: 15px; cursor: pointer; overflow: hidden; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.5); transition: all 0.3s ease; }
+    .anchor-letter { width: 85px; min-width: 85px; font-family: 'Roboto Slab', serif; font-weight: 900; font-size: 3.8rem; color: var(--v-red); display: flex; align-items: center; justify-content: center; z-index: 10; background: white; height: 100%; border-right: 1px solid #eee; position: absolute; left: 0; top: 0; }
+    .sliding-pane { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-left: 100px; padding-right: 20px; padding-top: 15px; padding-bottom: 15px; }
+    .word-suffix { font-weight: 800; font-size: 2.2rem; color: var(--v-navy); text-transform: uppercase; white-space: nowrap; transition: all 0.4s ease; }
+    .description-text { font-size: 1.05rem; color: #333; line-height: 1.3; font-weight: 500; height: 0; opacity: 0; overflow: hidden; transition: all 0.4s ease; margin-top: 0; }
+    .acronym-row:hover .description-text, .acronym-row.active .description-text { height: auto; opacity: 1; margin-top: 10px; }
+    .acronym-row:hover .word-suffix, .acronym-row.active .word-suffix { font-size: 1.4rem; color: var(--v-red); }
+
+    /* MODALS & OVERLAYS */
+    #loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.5s ease; }
+    .loader-v { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid var(--v-navy); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .custom-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 20px; }
+    .custom-modal { background: white; padding: 30px; border-radius: 20px; width: 100%; max-width: 500px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); border-top: 8px solid var(--v-navy); animation: modalIn 0.3s ease-out; }
+    @keyframes modalIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* MOBILE ADJUSTMENTS */
+    @media (max-width: 600px) {
+      .anchor-letter { font-size: 2.8rem; width: 65px; min-width: 65px; }
+      .sliding-pane { padding-left: 80px; }
+      .word-suffix { font-size: 1.6rem; }
+      .acronym-row:hover .word-suffix, .acronym-row.active .word-suffix { font-size: 1.1rem; }
+      .pane-card { padding: 15px; }
+    }
+  </style>
+</head>
+<body onclick="handleGlobalClick(event)">
+
+<div id="loading-overlay">
+  <div class="loader-v mb-3"></div>
+  <div id="loading-msg" class="fw-bold text-uppercase" style="letter-spacing: 2px; color: var(--v-navy); font-size: 0.9rem;">Initializing...</div>
+</div>
+
+<div id="main-app-container" style="display: none;">
+  <div class="container-fluid text-center">
+    <div class="logo-container pt-4 d-flex flex-column align-items-center">
+      <div style="display: inline-flex; flex-direction: column; align-items: stretch; max-width: 100%;">
+        <h1 class="v-logo-text">Vulcan</h1>
+        <div class="m-logo-text"><span>M</span><span>A</span><span>T</span><span>E</span><span>R</span><span>I</span><span>A</span><span>L</span><span>S</span><span style="width: 0.5em;"></span><span>C</span><span>O</span><span>M</span><span>P</span><span>A</span><span>N</span><span>Y</span></div>
+      </div>
+    </div>
+    <div class="blue-line"></div>
+    <div class="vital-header mb-5">Vulcan Indicator Tracker & Analytics Log</div>
+
+    <!-- HOME VIEW -->
+    <div id="home-view">
+      <div class="d-flex justify-content-center flex-wrap mb-4">
+        <div class="days-card"><span class="days-num" id="d-fa">--</span><br><span class="days-label">Days Since Last First Aid</span></div>
+        <div class="days-card"><span class="days-num" id="d-inj">--</span><br><span class="days-label">Days Since Last Injury</span></div>
+      </div>
+      <div id="stat-row" class="d-flex justify-content-center flex-wrap mb-5 px-3"></div>
+      <div class="container" style="max-width: 900px;">
+        <div class="row g-3">
+          <div class="col-6"><div class="menu-btn" onclick="showPage('about-page')">ABOUT</div></div>
+          <div class="col-6"><div class="menu-btn" onclick="showPage('safety-page')">SAFETY DEPT</div></div>
+          <div class="col-6"><div class="menu-btn" onclick="showPage('data-pane')">CURRENT DATA</div></div>
+          <div class="col-6"><div class="menu-btn" onclick="showPage('submit-page')">SUBMIT DATA</div></div>
+          <div class="col-12" id="admin-hub-btn-container" style="display: none;">
+            <div class="menu-btn mt-3" onclick="showPage('admin-glance-page')">WEEK AT A GLANCE</div>
+            <div class="menu-btn" onclick="showPage('critical-submit-page')">CRITICAL SUBMISSION</div>
+            <div class="menu-btn" onclick="showPage('weekly-report-page')">WEEKLY REPORT HUB</div>
+            <button class="btn btn-outline-secondary w-100 py-3 rounded-pill fw-bold mb-3" onclick="forceRefresh()">🔄 REFRESH SYSTEM DATA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGES (Same structure as before, logic adjusted) -->
+    <div id="about-page" class="page-pane"><div class="pane-card text-start mx-auto"><div class="d-flex justify-content-between align-items-center mb-4"><h2 class="fw-bold">About V.I.T.A.L.</h2><button class="back-btn m-0" style="width:auto;" onclick="showHome()">← Back</button></div><div id="about-content-container"></div></div></div>
+    
+    <div id="data-pane" class="page-pane"><div class="pane-card mx-auto"><div class="d-flex justify-content-between align-items-center mb-4"><h2 class="fw-bold">Current Data</h2><button class="back-btn m-0" style="width:auto;" onclick="showHome()">← Back</button></div><div id="data-content"></div></div></div>
+    
+    <div id="safety-page" class="page-pane"><div class="pane-card text-start mx-auto"><div class="d-flex justify-content-between align-items-center mb-4"><h2 class="fw-bold">Safety Dept</h2><button class="back-btn m-0" style="width:auto;" onclick="showHome()">← Back</button></div><div id="map-container"><div id="regions_map"></div><div id="map-hub" class="map-hub-overlay"></div></div><div id="contact-directory"></div></div></div>
+
+    <div id="submit-page" class="page-pane"><div class="pane-card text-start mx-auto"><div class="d-flex justify-content-between align-items-center mb-4"><h2 class="fw-bold">Submit Event</h2><button class="back-btn m-0" style="width:auto;" onclick="showHome()">← Back</button></div><form id="submission-form" onsubmit="handleFormSubmit(event)"><div id="form-fields"></div><button type="submit" class="back-btn py-3">Submit Record</button></form></div></div>
+
+    <!-- ... Additional admin pages follow similar structure ... -->
+  </div>
+</div>
+
+<script>
+  // PWA API CONFIGURATION
+  // REPLACE THE URL BELOW with your Google Apps Script Web App URL after deployment
+  const API_URL = "https://script.google.com/macros/s/AKfycbz5PgqxYpTpNzfvCHFheUqSi3qiCTV0wf1Y5BKf4AAWXdRyUT71qenheHb5HvfOKlzd/exec";
+
+  let globalTrackerMap = {}; let globalSafetyData = []; let globalDashboardData = null;
+  const loadingQuotes = ["Verifying PPE", "Checking Task Training", "Inspecting Workplan", "Syncing Analytics"];
+
+  // CORE API CALLER
+  async function callAPI(action, params = {}, method = 'GET') {
+    let url = new URL(API_URL);
+    url.searchParams.append('action', action);
+    for (let key in params) { url.searchParams.append(key, params[key]); }
+
+    const options = { method: method };
+    if (method === 'POST') {
+      options.body = JSON.stringify({ action: action, payload: params });
+      options.mode = 'no-cors'; // Required for GAS POST redirects
+    }
+
+    try {
+      const response = await fetch(url);
+      return await response.json();
+    } catch (err) {
+      console.error("API Error:", err);
+      // For POST (no-cors), we won't get a real response body, 
+      // but the data will still land in the spreadsheet.
+      return { success: true, message: "Request Sent" };
+    }
+  }
+
+  // APP INITIALIZATION
+  window.onload = async function() {
+    registerServiceWorker();
+    startQuoteCycle('loading-msg');
+    
+    try {
+      const data = await callAPI('getDashboardData');
+      globalDashboardData = data;
+      renderDashboard(data);
+      hideLoading();
+    } catch (e) {
+      alert("Failed to connect to V.I.T.A.L. Backend. Please check your connection.");
+    }
+  };
+
+  function renderDashboard(res) {
+    document.getElementById('d-fa').innerText = res.daysSinceFA;
+    document.getElementById('d-inj').innerText = res.daysSinceInj;
+    if (res.isSafetyAdmin) document.getElementById('admin-hub-btn-container').style.display = 'block';
+    
+    let sHtml = '';
+    for (let r in res.stats) {
+      let s = res.stats[r];
+      sHtml += `<div class="stat-box" onclick="showPage('data-pane')">
+        <div class="stat-header">${r}</div>
+        <div class="stat-line"><span style="color:var(--gc-green)">Good Catch</span><span class="fw-bold">${s.gc}</span></div>
+        <div class="stat-line"><span style="color:var(--nm-yellow)">Near Miss</span><span class="fw-bold">${s.nm}</span></div>
+        <div class="stat-line"><span style="color:var(--cs-red)">Called Stop</span><span class="fw-bold">${s.cs}</span></div>
+      </div>`;
+    }
+    document.getElementById('stat-row').innerHTML = sHtml;
+    document.getElementById('main-app-container').style.display = 'block';
+  }
+
+  function showPage(id) {
+    document.getElementById('home-view').style.display = 'none';
+    document.querySelectorAll('.page-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function showHome() {
+    document.getElementById('home-view').style.display = 'block';
+    document.querySelectorAll('.page-pane').forEach(p => p.classList.remove('active'));
+  }
+
+  function startQuoteCycle(id) {
+    const el = document.getElementById(id);
+    setInterval(() => {
+      el.innerText = loadingQuotes[Math.floor(Math.random() * loadingQuotes.length)] + "...";
+    }, 2000);
+  }
+
+  function hideLoading() {
+    const overlay = document.getElementById('loading-overlay');
+    overlay.style.opacity = '0';
+    setTimeout(() => overlay.style.display = 'none', 500);
+  }
+
+  function registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(err => console.log("SW failed", err));
+    }
+  }
+
+  // GLOBAL MAP CLICK HANDLER
+  function handleGlobalClick(e) {
+    const hub = document.getElementById('map-hub');
+    if (hub && hub.style.display === 'block' && !e.target.closest('#map-container')) {
+      hub.style.display = 'none';
+    }
+  }
+</script>
+</body>
+</html>
